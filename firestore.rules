@@ -1,0 +1,402 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Strictly locked to the verified owner/admin email only
+    function isAdmin() {
+      return isVerifiedEmail() &&
+        request.auth.token.email == 'sajalkantideb5@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTournamentId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 64 && id.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBdPhone(phone) {
+      return phone is string && phone.size() == 11 && phone.matches('^01[3-9][0-9]{8}$');
+    }
+
+    function isValidTrxId(trxId) {
+      return trxId is string && trxId.size() >= 6 && trxId.size() <= 16 && trxId.matches('^[A-Z0-9]{6,16}$');
+    }
+
+    function isValidImageUrl(url) {
+      return url is string && url.size() <= 400 && (
+        url == '' ||
+        url.matches('^/src/assets/images/[a-zA-Z0-9_\\-\\.]+$') ||
+        url.matches('^https://.+')
+      );
+    }
+
+    function isValidTournament(data) {
+      return data.keys().hasAll([
+        'name',
+        'gameTitle',
+        'platform',
+        'format',
+        'rosterHint',
+        'entryFeeBdt',
+        'prizePoolBdt',
+        'maxSlots',
+        'filledSlots',
+        'dateLabel',
+        'venue',
+        'description',
+        'rulesSummary',
+        'imageUrl',
+        'imageAlt',
+        'status',
+        'winnerTeam',
+        'runnerUpTeam',
+        'matchResultNote',
+        'updatedBy',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name',
+        'gameTitle',
+        'platform',
+        'format',
+        'rosterHint',
+        'entryFeeBdt',
+        'prizePoolBdt',
+        'maxSlots',
+        'filledSlots',
+        'dateLabel',
+        'venue',
+        'description',
+        'rulesSummary',
+        'imageUrl',
+        'imageAlt',
+        'status',
+        'winnerTeam',
+        'runnerUpTeam',
+        'matchResultNote',
+        'updatedBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+      data.gameTitle is string && data.gameTitle.size() >= 2 && data.gameTitle.size() <= 60 &&
+      data.platform in ['PC', 'Mobile', 'Console'] &&
+      data.format is string && data.format.size() >= 2 && data.format.size() <= 40 &&
+      data.rosterHint is string && data.rosterHint.size() <= 160 &&
+      data.entryFeeBdt is int && data.entryFeeBdt >= 100 && data.entryFeeBdt <= 50000 &&
+      data.prizePoolBdt is int && data.prizePoolBdt >= 0 && data.prizePoolBdt <= 50000000 &&
+      data.maxSlots is int && data.maxSlots >= 2 && data.maxSlots <= 512 &&
+      data.filledSlots is int && data.filledSlots >= 0 && data.filledSlots <= data.maxSlots &&
+      data.dateLabel is string && data.dateLabel.size() >= 2 && data.dateLabel.size() <= 60 &&
+      data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 120 &&
+      data.description is string && data.description.size() <= 500 &&
+      data.rulesSummary is string && data.rulesSummary.size() <= 400 &&
+      isValidImageUrl(data.imageUrl) &&
+      data.imageAlt is string && data.imageAlt.size() <= 200 &&
+      data.status in ['open', 'in_progress', 'completed'] &&
+      data.winnerTeam is string && data.winnerTeam.size() <= 80 &&
+      data.runnerUpTeam is string && data.runnerUpTeam.size() <= 80 &&
+      data.matchResultNote is string && data.matchResultNote.size() <= 240 &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidRoomCredentials(data) {
+      return data.keys().hasAll([
+        'roomId',
+        'roomPassword',
+        'lobbyNote',
+        'released',
+        'updatedBy',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'roomId',
+        'roomPassword',
+        'lobbyNote',
+        'released',
+        'updatedBy',
+        'updatedAt'
+      ]) &&
+      data.roomId is string && data.roomId.size() <= 64 &&
+      data.roomPassword is string && data.roomPassword.size() <= 64 &&
+      data.lobbyNote is string && data.lobbyNote.size() <= 240 &&
+      data.released is bool &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidVerifiedAccess(data) {
+      return data.keys().hasAll([
+        'registrationId',
+        'approvedBy',
+        'approvedAt'
+      ]) && data.keys().hasOnly([
+        'registrationId',
+        'approvedBy',
+        'approvedAt'
+      ]) &&
+      isValidId(data.registrationId) &&
+      data.approvedBy is string && data.approvedBy.size() >= 1 && data.approvedBy.size() <= 160 &&
+      data.approvedAt is timestamp;
+    }
+
+    function isValidRegistrationShape(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'ownerName',
+        'ownerEmail',
+        'tournamentId',
+        'tournamentName',
+        'gameTitle',
+        'format',
+        'teamName',
+        'captainIgn',
+        'rosterSummary',
+        'contactPhone',
+        'currency',
+        'entryFeeBdt',
+        'paymentMethod',
+        'sendMoneyTarget',
+        'senderNumber',
+        'trxId',
+        'paymentNote',
+        'status',
+        'reviewerNote',
+        'reviewedBy',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId',
+        'ownerName',
+        'ownerEmail',
+        'tournamentId',
+        'tournamentName',
+        'gameTitle',
+        'format',
+        'teamName',
+        'captainIgn',
+        'rosterSummary',
+        'contactPhone',
+        'currency',
+        'entryFeeBdt',
+        'paymentMethod',
+        'sendMoneyTarget',
+        'senderNumber',
+        'trxId',
+        'paymentNote',
+        'status',
+        'reviewerNote',
+        'reviewedBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+      data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 160 &&
+      isValidTournamentId(data.tournamentId) &&
+      data.tournamentName is string && data.tournamentName.size() >= 2 && data.tournamentName.size() <= 120 &&
+      data.gameTitle is string && data.gameTitle.size() >= 2 && data.gameTitle.size() <= 60 &&
+      data.format is string && data.format.size() >= 2 && data.format.size() <= 40 &&
+      data.teamName is string && data.teamName.size() >= 2 && data.teamName.size() <= 60 &&
+      data.captainIgn is string && data.captainIgn.size() >= 2 && data.captainIgn.size() <= 60 &&
+      data.rosterSummary is string && data.rosterSummary.size() <= 300 &&
+      isValidBdPhone(data.contactPhone) &&
+      data.currency == 'BDT' &&
+      data.entryFeeBdt is int && data.entryFeeBdt >= 100 && data.entryFeeBdt <= 50000 &&
+      data.paymentMethod in ['bkash', 'nagad'] &&
+      isValidBdPhone(data.sendMoneyTarget) &&
+      isValidBdPhone(data.senderNumber) &&
+      isValidTrxId(data.trxId) &&
+      data.paymentNote is string && data.paymentNote.size() <= 160 &&
+      data.status in ['pending_verification', 'verified', 'rejected'] &&
+      data.reviewerNote is string && data.reviewerNote.size() <= 240 &&
+      data.reviewedBy is string && data.reviewedBy.size() <= 160 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentConfig(data) {
+      return data.keys().hasAll([
+        'bkashNumber',
+        'bkashAccountType',
+        'nagadNumber',
+        'nagadAccountType',
+        'updatedBy',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'bkashNumber',
+        'bkashAccountType',
+        'nagadNumber',
+        'nagadAccountType',
+        'updatedBy',
+        'updatedAt'
+      ]) &&
+      isValidBdPhone(data.bkashNumber) &&
+      data.bkashAccountType in ['Personal', 'Merchant'] &&
+      isValidBdPhone(data.nagadNumber) &&
+      data.nagadAccountType in ['Personal', 'Merchant'] &&
+      data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160 &&
+      data.updatedAt is timestamp;
+    }
+
+    match /tournaments/{tournamentId} {
+      allow get: if isValidTournamentId(tournamentId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+        isValidTournamentId(tournamentId) &&
+        isValidTournament(incoming()) &&
+        incoming().updatedBy == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidTournamentId(tournamentId) &&
+        isValidTournament(incoming()) &&
+        incoming().updatedBy == request.auth.token.email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidTournamentId(tournamentId);
+
+      // Private Room ID & Password: admin always; approved entrants only after release
+      match /roomCredentials/{credentialId} {
+        allow get: if isValidTournamentId(tournamentId) &&
+          isValidId(credentialId) &&
+          credentialId == 'default' && (
+            isAdmin() || (
+              isVerifiedEmail() &&
+              resource != null &&
+              resource.data.released == true &&
+              exists(/databases/$(database)/documents/verifiedAccess/$(tournamentId)/users/$(request.auth.uid))
+            )
+          );
+
+        allow list: if false;
+
+        allow create, update: if isAdmin() &&
+          isValidTournamentId(tournamentId) &&
+          isValidId(credentialId) &&
+          credentialId == 'default' &&
+          isValidRoomCredentials(incoming()) &&
+          incoming().updatedBy == request.auth.token.email &&
+          incoming().updatedAt == request.time;
+
+        allow delete: if isAdmin() &&
+          isValidTournamentId(tournamentId) &&
+          isValidId(credentialId) &&
+          credentialId == 'default';
+      }
+    }
+
+    match /verifiedAccess/{tournamentId}/users/{uid} {
+      allow get: if isValidTournamentId(tournamentId) &&
+        isValidId(uid) &&
+        (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if false;
+
+      allow create, update: if isAdmin() &&
+        isValidTournamentId(tournamentId) &&
+        isValidId(uid) &&
+        isValidVerifiedAccess(incoming()) &&
+        incoming().approvedBy == request.auth.token.email &&
+        incoming().approvedAt == request.time;
+
+      allow delete: if isAdmin() &&
+        isValidTournamentId(tournamentId) &&
+        isValidId(uid);
+    }
+
+    match /registrations/{registrationId} {
+      allow get: if isSignedIn() && isValidId(registrationId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerifiedEmail() &&
+        isValidId(registrationId) &&
+        isValidRegistrationShape(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().ownerEmail == request.auth.token.email &&
+        incoming().status == 'pending_verification' &&
+        incoming().reviewerNote == '' &&
+        incoming().reviewedBy == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedEmail() &&
+        isValidId(registrationId) &&
+        isValidRegistrationShape(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().ownerEmail == existing().ownerEmail &&
+        incoming().tournamentId == existing().tournamentId &&
+        incoming().tournamentName == existing().tournamentName &&
+        incoming().gameTitle == existing().gameTitle &&
+        incoming().format == existing().format &&
+        incoming().entryFeeBdt == existing().entryFeeBdt &&
+        incoming().currency == existing().currency &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Verified admin approves or rejects registration
+          (
+            isAdmin() &&
+            incoming().reviewedBy == request.auth.token.email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewerNote', 'reviewedBy', 'updatedAt'])
+          ) ||
+          // Action 2: Owner updates bKash/Nagad payment details while pending or rejected
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status in ['pending_verification', 'rejected'] &&
+            incoming().status == 'pending_verification' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['paymentMethod', 'sendMoneyTarget', 'senderNumber', 'trxId', 'paymentNote', 'status', 'reviewerNote', 'reviewedBy', 'updatedAt']) &&
+            incoming().reviewerNote == '' &&
+            incoming().reviewedBy == ''
+          )
+        );
+
+      allow delete: if isVerifiedEmail() && isValidId(registrationId) && (
+        isAdmin() ||
+        (existing().ownerId == request.auth.uid && existing().status == 'pending_verification')
+      );
+    }
+
+    match /paymentConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'default';
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        isValidId(configId) &&
+        configId == 'default' &&
+        isValidPaymentConfig(incoming()) &&
+        incoming().updatedBy == request.auth.token.email &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

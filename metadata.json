@@ -1,0 +1,6 @@
+{
+  "name": "Bengal Arena",
+  "description": "Esports tournament registration platform priced in Bangladeshi Taka (BDT / ৳) with bKash and Nagad manual Send Money payment and Transaction ID verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

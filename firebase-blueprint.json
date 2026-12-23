@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Public tournament catalog item priced in BDT with optional published winner results. Private Room ID/Password live strictly in the roomCredentials subcollection.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "gameTitle": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "platform": { "type": "string", "enum": ["PC", "Mobile", "Console"] },
+        "format": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "rosterHint": { "type": "string", "maxLength": 160 },
+        "entryFeeBdt": { "type": "integer" },
+        "prizePoolBdt": { "type": "integer" },
+        "maxSlots": { "type": "integer" },
+        "filledSlots": { "type": "integer" },
+        "dateLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "rulesSummary": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "imageAlt": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "completed"] },
+        "winnerTeam": { "type": "string", "maxLength": 80 },
+        "runnerUpTeam": { "type": "string", "maxLength": 80 },
+        "matchResultNote": { "type": "string", "maxLength": 240 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "gameTitle",
+        "platform",
+        "format",
+        "rosterHint",
+        "entryFeeBdt",
+        "prizePoolBdt",
+        "maxSlots",
+        "filledSlots",
+        "dateLabel",
+        "venue",
+        "description",
+        "rulesSummary",
+        "imageUrl",
+        "imageAlt",
+        "status",
+        "winnerTeam",
+        "runnerUpTeam",
+        "matchResultNote",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomCredentials": {
+      "title": "RoomCredentials",
+      "description": "Private match lobby Room ID and Password restricted to admins and verified tournament entrants.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "maxLength": 64 },
+        "roomPassword": { "type": "string", "maxLength": 64 },
+        "lobbyNote": { "type": "string", "maxLength": 240 },
+        "released": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "roomPassword",
+        "lobbyNote",
+        "released",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "VerifiedAccess": {
+      "title": "VerifiedAccess",
+      "description": "Admin-managed marker proving a player UID has an approved registration for a specific tournament.",
+      "type": "object",
+      "properties": {
+        "registrationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "approvedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "approvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registrationId", "approvedBy", "approvedAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "A tournament registration record with manual bKash or Nagad Send Money payment details and Transaction ID verification state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "tournamentId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "tournamentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "gameTitle": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "format": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "teamName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "captainIgn": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "rosterSummary": { "type": "string", "maxLength": 300 },
+        "contactPhone": {
+          "type": "string",
+          "pattern": "^01[3-9][0-9]{8}$",
+          "minLength": 11,
+          "maxLength": 11
+        },
+        "currency": { "type": "string", "enum": ["BDT"] },
+        "entryFeeBdt": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["bkash", "nagad"] },
+        "sendMoneyTarget": {
+          "type": "string",
+          "pattern": "^01[3-9][0-9]{8}$",
+          "minLength": 11,
+          "maxLength": 11
+        },
+        "senderNumber": {
+          "type": "string",
+          "pattern": "^01[3-9][0-9]{8}$",
+          "minLength": 11,
+          "maxLength": 11
+        },
+        "trxId": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{6,16}$",
+          "minLength": 6,
+          "maxLength": 16
+        },
+        "paymentNote": { "type": "string", "maxLength": 160 },
+        "status": {
+          "type": "string",
+          "enum": ["pending_verification", "verified", "rejected"]
+        },
+        "reviewerNote": { "type": "string", "maxLength": 240 },
+        "reviewedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "ownerEmail",
+        "tournamentId",
+        "tournamentName",
+        "gameTitle",
+        "format",
+        "teamName",
+        "captainIgn",
+        "rosterSummary",
+        "contactPhone",
+        "currency",
+        "entryFeeBdt",
+        "paymentMethod",
+        "sendMoneyTarget",
+        "senderNumber",
+        "trxId",
+        "paymentNote",
+        "status",
+        "reviewerNote",
+        "reviewedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Official bKash and Nagad Send Money receiving numbers and account labels managed by organizers.",
+      "type": "object",
+      "properties": {
+        "bkashNumber": {
+          "type": "string",
+          "pattern": "^01[3-9][0-9]{8}$",
+          "minLength": 11,
+          "maxLength": 11
+        },
+        "bkashAccountType": { "type": "string", "enum": ["Personal", "Merchant"] },
+        "nagadNumber": {
+          "type": "string",
+          "pattern": "^01[3-9][0-9]{8}$",
+          "minLength": 11,
+          "maxLength": 11
+        },
+        "nagadAccountType": { "type": "string", "enum": ["Personal", "Merchant"] },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "bkashNumber",
+        "bkashAccountType",
+        "nagadNumber",
+        "nagadAccountType",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Public tournament catalog with BDT fees, prize pools, statuses, and published match winners."
+    },
+    "/tournaments/{tournamentId}/roomCredentials/{credentialId}": {
+      "schema": { "$ref": "#/entities/RoomCredentials" },
+      "description": "Protected Room ID and Password accessible strictly to verified admins and approved entrants."
+    },
+    "/verifiedAccess/{tournamentId}/users/{uid}": {
+      "schema": { "$ref": "#/entities/VerifiedAccess" },
+      "description": "Admin-issued access markers granting approved players read permission to tournament Room ID/Password."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Tournament registrations containing manual bKash/Nagad Send Money payment details, TrxIDs, and verification states."
+    },
+    "/paymentConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PaymentConfig" },
+      "description": "Publicly readable organizer bKash and Nagad Send Money numbers; writable only by the verified admin email."
+    }
+  }
+}
